@@ -5,13 +5,56 @@ export default {
   },
   data() {
     return {
+        // opretter data properties (det er ikke variabler) der skal udfyldes af brugeren
         playerAmount: '',
         startStack: '',
         levelDuration: '',
         playerWhoStarts: '',
+        buyin: '',
     }
   },
   computed: {
+    // en computed property, der tager værdierne fra playerAmount og buyin og konvertere dem til number og derefter finder den totale pot
+    // Vi bruger en computed property, da den kaldes hver gang dens dependencies opdateres - i dette tilfælde .thisplayerAmount eller this.buyin
+    // Computed properties i Vue er cachede og genberegnes kun, når deres reaktive dependencies ændrer sig.
+    totalPot() {
+        return Number(this.playerAmount) * Number(this.buyin)
+    },
+    // Min version lavet uden AI:
+    // calcPayouts() {
+    //     const players = Number(this.playerAmount)
+
+    //     if(players <= 4) {
+    //         return `1 place: ${this.totalPot} DKK`
+    //     } else if(players <= 6 ) {
+    //         return `1 place: ${this.totalPot / 100 * 75} DKK 2 place: ${this.totalPot / 100 * 25} DKK`
+    //     }
+    // }
+    // Bedre version:
+    calcPayouts() {
+        const players = Number(this.playerAmount)
+
+        let payoutPercentages = []
+
+        if (players <= 4) {
+        payoutPercentages = [100]
+        } else if (players <= 6) {
+        payoutPercentages = [70, 30]
+        } else if (players <= 9) {
+        payoutPercentages = [50, 30, 20]
+        } else if (players <= 18) {
+        payoutPercentages = [45, 30, 15, 10]
+        } else {
+        payoutPercentages = [40, 25, 15, 10, 6, 4]
+        }
+
+        return payoutPercentages
+        .map((percent, index) => {
+            const amount = this.totalPot * (percent / 100)
+            return `${index + 1}. place: ${amount} DKK`
+        })
+        .join(' | ')
+    }
   },
   methods: {
     whoStarts() {
@@ -22,7 +65,7 @@ export default {
         this.playerWhoStarts = `Player${randomPlayer}`
   },
   navigateToPokerView() {
-    if (!this.playerAmount || !this.startStack || !this.levelDuration || !this.playerWhoStarts) {
+    if (!this.playerAmount || !this.startStack || !this.levelDuration || !this.playerWhoStarts || !this.buyin) {
     alert('Fill out all inputs first')
     return
     }
@@ -34,6 +77,12 @@ export default {
             startStack: this.startStack,
             levelDuration: this.levelDuration,
             playerWhoStarts: this.playerWhoStarts,
+            buyin: this.buyin,
+            // totalpot er en computed property
+            // computed propertys opdateres så snart en værdi ændres
+            // Kan bruges med interpolation osv. ligesom normale data properties
+            totalPot: this.totalPot,
+            payOuts: this.calcPayouts,
         }
     })
   }
@@ -52,15 +101,21 @@ export default {
             <form @submit.prevent="navigateToPokerView">
                 <div>
                     <label for="player-amount">Number of players: </label>
-                    <input v-model="playerAmount" name="player-amount" type="text">
+                    <input id="player-amount" v-model="playerAmount" name="player-amount" type="text">
                 </div>
                 <div>
                     <label for="start-stack">Start stack: </label>
-                    <input v-model="startStack" name="start-stack" type="text">
+                    <input id="start-stack" v-model="startStack" name="start-stack" type="text">
                 </div>
+
                 <div>
                     <label for="level-duration">Level duration: </label>
-                    <input v-model="levelDuration" name="level-duration" type="text">
+                    <input id="level-duration" v-model="levelDuration" name="level-duration" type="text">
+                </div>
+
+                <div>
+                    <label for="buyin">Buy-in: </label>
+                    <input id="buyin" v-model="buyin" name="buyin" type="text">
                 </div>
             </form>
         </article>
@@ -76,6 +131,9 @@ export default {
             <p>Start stack: <span>{{ startStack }}</span></p>
             <p>Level duration: <span>{{ levelDuration }}</span> minutes</p>
             <p>Player who starts as BTN: <span>{{ playerWhoStarts }}</span></p>
+            <p>Buyin: <span>{{ buyin }} DKK</span></p>
+            <p>Total pot: <span>{{ totalPot }} DKK</span></p>
+            <p>Payouts: <span>{{ calcPayouts }}</span></p>
         </article>
 
         <button @click="navigateToPokerView">Next</button>
@@ -143,6 +201,5 @@ button {
     font-weight: 700;
     width: 4rem;
     height: 2rem;
-    align-self: center;
 }
 </style>
