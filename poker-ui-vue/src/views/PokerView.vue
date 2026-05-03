@@ -1,4 +1,6 @@
 <script>
+import { calculatePayouts } from '../utils/payouts'
+
 export default {
   name: 'PokerView',
   components: {
@@ -10,7 +12,7 @@ export default {
       playerWhoStarts: '',
       buyin: '',
       totalPot: '',
-      payOuts: '',
+      rebuys: 0,
 
       levelDuration: '',
       timeLeft: 0,
@@ -23,7 +25,13 @@ export default {
       const seconds = this.timeLeft % 60
 
       return `${minutes}:${String(seconds).padStart(2, '0')}`
-    }
+    },
+    calcPayouts() {
+      return calculatePayouts(
+      Number(this.players),
+      Number(this.totalPot)
+  )
+}
   },
   methods: {
     getUrlParams() {
@@ -32,7 +40,6 @@ export default {
       this.levelDuration = this.$route.query.levelDuration
       this.playerWhoStarts = this.$route.query.playerWhoStarts
       this.buyin = this.$route.query.buyin
-      this.payOuts = this.$route.query.payOuts
       this.totalPot = this.$route.query.totalPot
       this.timeLeft = Number(this.levelDuration) * 60
 
@@ -53,6 +60,17 @@ export default {
       this.timer = clearInterval(this.timer)
       this.timer = null
     },
+    addBuyin() {
+      this.rebuys++
+
+      this.totalPot = Number(this.totalPot) + Number(this.buyin)
+    },
+    decreaseBuyin() {
+      if (this.rebuys <= 0) return
+      this.rebuys--
+
+      this.totalPot = Number(this.totalPot) - Number(this.buyin)
+    }
   },
   mounted() {
     this.getUrlParams()
@@ -83,14 +101,15 @@ export default {
       </article>
       <article>
         <p>Buy ins: <span>{{ players }}</span></p>
-        <button>+</button>
-        <button>-</button>
+        <p>Rebuys: <span>{{ rebuys }}</span></p>
+        <button @click="addBuyin">Add rebuy</button>
+        <button @click="decreaseBuyin">Decrease rebuy</button>
         <p>Start stack: <span>{{ startStack }}</span></p>
         <p>Player who starts: <span>{{ playerWhoStarts }}</span></p>
         <p>Buy-in: <span>{{ buyin }}</span></p>
         <p>Total pot: <span>{{ totalPot }}</span></p>
         <p>Level duration: <span>{{ levelDuration }} min</span></p>
-        <p>Payouts: <span>{{ payOuts }}</span></p>
+        <p>Payouts: <span>{{ calcPayouts }}</span></p>
       </article>
   </section>
 </template>

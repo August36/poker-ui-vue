@@ -1,4 +1,6 @@
 <script>
+import { calculatePayouts } from '../utils/payouts'
+
 export default {
   name: 'PlayerDetail',
   components: {
@@ -30,30 +32,12 @@ export default {
     //         return `1 place: ${this.totalPot / 100 * 75} DKK 2 place: ${this.totalPot / 100 * 25} DKK`
     //     }
     // }
-    // Bedre version:
+    // Jeg lavede en bedre version med AI og gemte den i utils og bruger den her:
     calcPayouts() {
-        const players = Number(this.playerAmount)
-
-        let payoutPercentages = []
-
-        if (players <= 4) {
-        payoutPercentages = [100]
-        } else if (players <= 6) {
-        payoutPercentages = [70, 30]
-        } else if (players <= 9) {
-        payoutPercentages = [50, 30, 20]
-        } else if (players <= 18) {
-        payoutPercentages = [45, 30, 15, 10]
-        } else {
-        payoutPercentages = [40, 25, 15, 10, 6, 4]
-        }
-
-        return payoutPercentages
-        .map((percent, index) => {
-            const amount = this.totalPot * (percent / 100)
-            return `${index + 1}. place: ${amount} DKK`
-        })
-        .join(' | ')
+    return calculatePayouts(
+        Number(this.playerAmount),
+        Number(this.totalPot)
+    )
     }
   },
   methods: {
@@ -82,7 +66,6 @@ export default {
             // computed propertys opdateres så snart en værdi ændres
             // Kan bruges med interpolation osv. ligesom normale data properties
             totalPot: this.totalPot,
-            payOuts: this.calcPayouts,
         }
     })
   }
